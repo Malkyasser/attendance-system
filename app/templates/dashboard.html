@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Doctor Dashboard</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f4f8;
+      font-family: Arial, sans-serif;
+      padding: 32px 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      color: #1a1a2e;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: #888;
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      background: white;
+      border-radius: 10px;
+      padding: 20px 24px;
+      min-width: 140px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+    .stat .num { font-size: 32px; font-weight: bold; color: #4a90e2; }
+    .stat .lbl { font-size: 13px; color: #888; margin-top: 4px; }
+
+    .table-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      overflow: hidden;
+      max-width: 900px;
+    }
+
+    .table-card h2 {
+      padding: 16px 20px;
+      font-size: 16px;
+      color: #1a1a2e;
+      border-bottom: 1px solid #eee;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: #f8f9fa;
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #666;
+      border-bottom: 1px solid #eee;
+    }
+    td {
+      padding: 12px 16px;
+      font-size: 14px;
+      color: #333;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8f9fa; }
+
+    .photo-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #eee;
+    }
+
+    .badge {
+      background: #e6f9ee;
+      color: #1a7f3c;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .map-link {
+      color: #4a90e2;
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .map-link:hover { text-decoration: underline; }
+
+    .empty {
+      text-align: center;
+      padding: 48px;
+      color: #aaa;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📋 Attendance Dashboard</h1>
+<p class="subtitle">All students who checked in today</p>
+
+<div class="stats">
+  <div class="stat">
+    <div class="num">{{ stats.total }}</div>
+    <div class="lbl">Total Check-ins</div>
+  </div>
+  <div class="stat">
+    <div class="num">{{ stats.unique_students }}</div>
+    <div class="lbl">Unique Students</div>
+  </div>
+  <div class="stat">
+    <div class="num">{{ stats.attendance_rate }}%</div>
+    <div class="lbl">Attendance Rate</div>
+  </div>
+</div>
+
+<div class="table-card">
+  <h2>Student Records ({{ records|length }})</h2>
+  {% if records %}
+  <table>
+    <thead>
+      <tr>
+        <th>Photo</th>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Time</th>
+        <th>Location</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td>
+          <img class="photo-thumb"
+            src="{{ url_for('static', filename='uploads/' + r.photo) }}"
+            alt="{{ r.name }}" />
+        </td>
+        <td>{{ r.student_id }}</td>
+        <td><strong>{{ r.name }}</strong></td>
+        <td style="color:#888; font-size:13px;">{{ r.timestamp }}</td>
+        <td>
+          {% if r.latitude and r.longitude %}
+            <a class="map-link" href="https://maps.google.com/?q={{ r.latitude }},{{ r.longitude }}" target="_blank">
+              📍 View on Map
+            </a>
+          {% else %}
+            <span style="color:#ccc;">—</span>
+          {% endif %}
+        </td>
+        <td><span class="badge">{{ r.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No students have checked in yet.</div>
+  {% endif %}
+</div>
+
+</body>
+</html>
